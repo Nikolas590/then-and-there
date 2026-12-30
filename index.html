@@ -717,7 +717,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #card h3{font-size:15px;margin:12px 0 0;font-weight:800}
 #card p{margin:4px 0;font-size:15px}#card .far{font-size:17px;font-weight:600}
 #card img{float:right;width:100px;max-height:100px;object-fit:cover;border-radius:8px;margin:40px 0 6px 10px}
-.soft{color:var(--mute);font-size:13px!important}
+.warn{background:#ffd54a;color:#1a1a1a;border-radius:8px;padding:8px 10px;font-weight:600}.soft{color:var(--mute);font-size:13px!important}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;clear:both}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;text-decoration:none}
 .btn.go{background:var(--gps);color:var(--on)}
@@ -727,9 +727,9 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:va
 .row i,#near i{flex:none;width:14px;height:14px;background:var(--c)}
 .row div{flex:1}.row b{display:block;font-weight:600;line-height:1.25}.row small{color:var(--mute);font-size:13px}
 .row em{font-style:normal;font-size:13px;color:var(--mute);flex:none}
-.gone{--c:var(--gone)}.aban{--c:var(--aban)}.hist{--c:var(--hist)}.mine{--c:var(--gps)}
+.gone{--c:var(--gone)}.aban{--c:var(--aban)}.hist{--c:var(--hist)}.mine{--c:var(--gps)}.haz{--c:#d99a00}
 i.gone{clip-path:polygon(0 0,50% 32%,100% 0,68% 50%,100% 100%,50% 68%,0 100%,32% 50%)}
-i.aban{clip-path:polygon(50% 0,100% 100%,0 100%)}i.hist{border-radius:50%}i.mine{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+i.aban{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}i.hist{border-radius:50%}i.haz{clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(#111,#111) 50% 78%/3px 7px no-repeat,var(--c)!important}i.mine{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .pin{display:grid;place-items:center;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #0008);--gone:#c2331a;--aban:#8a5a12;--hist:#1f6a4a;--gps:#0a66ff}
 .pin i{display:block;width:17px;height:17px;background:var(--c)}
 .pin span{position:absolute;left:28px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:#111;background:#ffffffd9;padding:1px 5px;border-radius:4px;display:none}
@@ -891,7 +891,7 @@ function label(){
   const i=cur?stops.indexOf(cur):stops.length-1;
   $('sl').max=Math.max(0,stops.length-1);$('sl').value=i;$('prev').disabled=i<=0;$('next').disabled=i>=stops.length-1;$('first').textContent=stops.length>1?stops[0].label:'';
 }
-function pick(i,user){const s=stops[Math.max(0,Math.min(stops.length-1,i))];cur=s&&s.year?s:null;if(user){want=cur?cur.year:'now';store.set('year',want)}label();edge=[];paint();if(target)live()}
+function pick(i,user){const s=stops[Math.max(0,Math.min(stops.length-1,i))];cur=s&&s.year?s:null;if(user){want=cur?cur.year:'now';store.set('year',want)}label();edge=[];paint();drawLost();if(target)relist()}
 $('sl').oninput=()=>pick(+$('sl').value,true);
 $('prev').onclick=()=>pick(+$('sl').value-1,true);$('next').onclick=()=>pick(+$('sl').value+1,true);
 $('blend').onclick=()=>{blend=!blend;$('blend').setAttribute('aria-pressed',blend);shown.forEach(s=>s.l.setOpacity(alpha()))};
@@ -912,8 +912,8 @@ async function loadStops(){
 }
 
 /* ---------- what used to be here ---------- */
-const spots=new Map,pins=L.layerGroup().addTo(map),rails=L.layerGroup().addTo(map),drawn=new Set;
-const WORD={gone:'Gone',aban:'Abandoned',hist:'Historic',mine:'Saved'};
+const forms=new Map,ink=L.canvas({tolerance:6}),shapes=L.layerGroup().addTo(map),spots=new Map,pins=L.layerGroup().addTo(map),rails=L.layerGroup().addTo(map),drawn=new Set;
+const WORD={gone:'Gone',aban:'Abandoned',hist:'Historic',mine:'Saved',haz:'Unsafe'};
 const nice=s=>{s=String(s||'').replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)};
 const add=s=>{if(isFinite(s.lat)&&isFinite(s.lng)&&!spots.has(s.id))spots.set(s.id,s)};
 const OVER=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
@@ -921,9 +921,16 @@ const SRC=[
 {n:'US place names',z:8,ok:b=>inUS(b.getCenter()),run:b=>Promise.all([12,13,14].map(async l=>{
   const j=await getJSON('https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer/'+l+'/query?'+qs({where:'1=1',geometry:b.toBBoxString(),geometryType:'esriGeometryEnvelope',inSR:4326,outSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'gaz_id,gaz_name,gaz_featureclass,county_name,state_alpha',resultRecordCount:500,f:'json'}));
   j.features.forEach(gnis)}))},
-{n:'OpenHistoricalMap',z:10,ok:()=>true,run:async b=>{
-  const j=await getJSON('https://overpass-api.openhistoricalmap.org/api/interpreter?'+qs({data:`[out:json][timeout:20];nwr[name][end_date][!boundary][!highway](${box(b)});out center tags 200;`}));
-  j.elements.forEach(e=>{const t=e.tags||{},p=e.center||e;add({id:'h'+e.type+e.id,k:'gone',name:t.name,what:kindOf(t),lat:p.lat,lng:p.lon,when:[t.start_date,t.end_date].filter(Boolean).join(' to '),src:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/'+e.type+'/'+e.id})})}},
+{n:'closed schools, churches and buildings',z:9,ok:b=>inUS(b.getCenter()),run:async b=>{
+  const j=await getJSON('https://m4cc-ms.esri.com/arcgis/rest/services/GNIS_Cultural_Points/MapServer/0/query?'+qs({where:"FEATURE_NA LIKE '%(historical)%' OR FEATURE_CL='Mine'",geometry:b.toBBoxString(),geometryType:'esriGeometryEnvelope',inSR:4326,outSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'FEATURE_ID,FEATURE_NA,FEATURE_CL,COUNTY_NAM,STATE_ALPH',resultRecordCount:1000,f:'json'}));
+  j.features.forEach(f=>{const a=f.attributes,old=/\(historical\)/i.test(a.FEATURE_NA),c=a.FEATURE_CL;if(!f.geometry)return;
+    add({id:'g'+a.FEATURE_ID,k:old?'gone':'haz',name:String(a.FEATURE_NA).replace(/\s*\(historical\)/i,''),what:c=='Populated Place'?'Lost town or settlement':c=='Mine'?'Old mine':c,where:[a.COUNTY_NAM&&a.COUNTY_NAM+' County',a.STATE_ALPH].filter(Boolean).join(', '),lat:f.geometry.y,lng:f.geometry.x,src:'US Geological Survey',url:'https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/'+a.FEATURE_ID})})}},
+{n:'mine openings',z:14,ok:b=>inUS(b.getCenter()),run:async b=>{
+  const j=await getJSON('https://arcgis.netl.doe.gov/server/rest/services/Hosted/REE0225_USGS_TopoMineSymbols_24k_Points/FeatureServer/0/query?'+qs({where:'1=1',geometry:b.toBBoxString(),geometryType:'esriGeometryEnvelope',inSR:4326,outSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'gda_id,ftr_type,ftr_name,topo_date,topo_name',resultRecordCount:1500,f:'json'}));
+  j.features.forEach(f=>{const a=f.attributes,t=nice((a.ftr_type||'Mine').trim()),nm=(a.ftr_name||'').trim();if(!f.geometry)return;
+    add({id:'u'+a.gda_id,k:'haz',name:nm||(t=='Adit'?'Mine tunnel entrance':t),what:nm?t:'Old mine feature',about:'Drawn on the '+(a.topo_date||'old')+' '+(a.topo_name||'')+' survey map.',lat:f.geometry.y,lng:f.geometry.x,src:'US Geological Survey',url:'https://doi.org/10.5066/F78W3CHG'})})}},
+{n:'OpenHistoricalMap',z:10,ok:()=>true,run:b=>ohm(b,`nwr[name][end_date][!boundary][!highway](${box(b)});out center tags 400;`)},
+{n:'old buildings and streets',z:15,ok:()=>true,run:b=>ohm(b,`way[end_date][!boundary](${box(b)});out body geom 2500;`)},
 {n:'OpenStreetMap ruins',z:11,ok:()=>true,run:async b=>{
   const x=box(b),q=`[out:json][timeout:20];(nwr[historic](${x});nwr[railway~"^(abandoned|disused|razed)$"](${x});nwr[~"^(abandoned|disused|ruins|demolished|razed)(:.*)?$"~"."][name](${x}););out body geom 300;`;
   let j;try{j=await getJSON(OVER[0]+'?'+qs({data:q}))}catch{j=await getJSON(OVER[1]+'?'+qs({data:q}))}
@@ -937,6 +944,15 @@ const box=b=>[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(n=>n.toFixe
 const kindOf=t=>nice(['historic','amenity','shop','tourism','railway','building','man_made','landuse','place','leisure','military'].map(k=>t[k]&&t[k]!='yes'?t[k]:'').find(Boolean)||'Place');
 function gnis(f){const a=f.attributes,g=f.geometry?.points?.[0]||(f.geometry&&[f.geometry.x,f.geometry.y]);if(!g||(!g[0]&&!g[1]))return null;
   const s={id:'g'+a.gaz_id,k:'gone',name:String(a.gaz_name).replace(/\s*\(historical\)/i,''),what:a.gaz_featureclass=='Populated Place'?'Lost town or settlement':a.gaz_featureclass,where:[a.county_name&&a.county_name+' County',a.state_alpha].filter(Boolean).join(', '),lat:g[1],lng:g[0],src:'US Geological Survey',url:'https://edits.nationalmap.gov/apps/gaz-domestic/public/summary/'+a.gaz_id};add(s);return s}
+const yr=d=>{const m=String(d||'').match(/^\d{4}/);return m?+m[0]:null};
+async function ohm(b,q){const j=await getJSON('https://overpass-api.openhistoricalmap.org/api/interpreter?'+qs({data:'[out:json][timeout:25];'+q}));
+  j.elements.forEach(e=>{const t=e.tags||{},p=e.center||(e.bounds?{lat:(e.bounds.minlat+e.bounds.maxlat)/2,lon:(e.bounds.minlon+e.bounds.maxlon)/2}:e),id='h'+e.type+e.id,a=yr(t.start_date),z=yr(t.end_date);if(!z)return;
+    const road=!!t.highway,what=road?'Old street':t.railway?'Old rail line':kindOf(t);
+    const s={id,k:'gone',name:t.name||(road?'Street that is gone':what=='Place'?'Structure':what),what,from:a,to:z,when:(a?a+' to ':'gone by ')+z,plain:!t.name,road,about:t['addr:street']?[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '):'',lat:p.lat,lng:p.lon,src:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/'+e.type+'/'+e.id};
+    add(s);
+    if(e.geometry&&!forms.has(id)){const g=e.geometry.filter(Boolean).map(q=>[q.lat,q.lon]),shut=g.length>3&&g[0][0]==g.at(-1)[0]&&g[0][1]==g.at(-1)[1]&&!road;
+      const l=(shut?L.polygon:L.polyline)(g,{renderer:ink,color:'#c2331a',weight:shut?1.5:3,dashArray:shut?null:'6 5',fillColor:'#c2331a',fillOpacity:.35});
+      l.on('click',ev=>{L.DomEvent.stopPropagation(ev);open(spots.get(id))});forms.set(id,{s,l})}})}
 function osm(e){const t=e.tags||{},id='o'+e.type+e.id,b=e.bounds,lat=e.lat??(b&&(b.minlat+b.maxlat)/2),lng=e.lon??(b&&(b.minlon+b.maxlon)/2);
   const dead=/^(abandoned|disused|razed)$/.test(t.railway||'');
   if(dead&&e.geometry&&!drawn.has(id)){drawn.add(id);L.polyline(e.geometry.filter(Boolean).map(p=>[p.lat,p.lon]),{color:'#c2331a',weight:4,dashArray:'8 7',opacity:.9}).bindTooltip(t.name||'Old railway line').addTo(rails)}
@@ -949,20 +965,25 @@ async function loadLost(){
   const run=++lostRun,z=map.getZoom(),v=map.getBounds();drawLost();if(z<9)return;
   const todo=SRC.filter(s=>z>=s.z&&s.ok(v)&&!(done[s.n]&&done[s.n].contains(v))),bad=[];
   await Promise.all(todo.map(s=>{const b=v.pad(s.z==8?(z>=15?6:z>=13?2:.5):(z>=15?2:z>=13?.8:.2));return s.run(b).then(()=>{done[s.n]=b;if(run==lostRun)drawLost()}).catch(()=>bad.push(s.n))}));
-  if(run==lostRun){missed=bad;drawLost();if(target)live()}
+  if(run==lostRun){missed=bad;drawLost();if(target)relist()}
 }
 const icon=s=>L.divIcon({className:'pin '+s.k,html:'<i class="'+s.k+'"></i><span></span>',iconSize:[40,40]});
 const row=(s,d)=>el('button',{className:'row '+s.k,onclick:()=>open(s,true)},el('i',{className:s.k}),el('div',{},el('b',{textContent:s.name}),el('small',{textContent:[WORD[s.k],s.what,s.when].filter(Boolean).join(' · ')})),el('em',{textContent:d||far(s)}));
-const around=(p,max)=>[...spots.values()].map(s=>[p.distanceTo(s),s]).filter(a=>a[0]<max).sort((a,b)=>a[0]-b[0]);
+/* In an old year: what stood then and is gone now. On Today: everything that is gone. */
+const thisYear=new Date().getFullYear();
+const gone=s=>s.k!='hist'&&!(s.to&&s.to>=thisYear)&&(!cur||((!s.from||s.from<=cur.year)&&(!s.to||s.to>=cur.year)));
+const around=(p,max,all)=>[...spots.values()].filter(s=>gone(s)&&(all||!s.road)).map(s=>[p.distanceTo(s),s]).filter(a=>a[0]<max).sort((a,b)=>a[0]-b[0]);
 function drawLost(){
   const v=map.getBounds(),c=map.getCenter(),ids=finds.map(f=>f.id);pins.clearLayers();
   $('map').classList.toggle('names',map.getZoom()>=14);
-  [...[...spots.values()].filter(s=>!ids.includes(s.id)&&v.contains(s)).sort((a,b)=>c.distanceTo(a)-c.distanceTo(b)).slice(0,150),...finds.filter(f=>v.contains(f)).map(f=>({...f,k:'mine'}))].forEach(s=>{const m=L.marker(s,{icon:icon(s),title:s.name,alt:s.name}).on('click',()=>open(s)).addTo(pins);m.getElement().querySelector('span').textContent=s.name});
-  const n=around(from(),25000).find(a=>a[1].k!='hist')||around(from(),25000)[0];$('near').hidden=!n;
-  if(n){const s=n[1];$('near').className=s.k;$('near').querySelector('i').className=s.k;$('near').querySelector('span').textContent=(me?'Near you: ':'Nearby: ')+s.name;$('near').querySelector('em').textContent=dist(n[0])+' ›'}
-}
+  shapes.clearLayers();if(map.getZoom()>=15)for(const{s,l}of forms.values())if(gone(s)&&v.intersects(l.getBounds()))shapes.addLayer(l);
+  const seen=[...spots.values()].filter(s=>!s.plain&&gone(s)&&!ids.includes(s.id)&&v.contains(s)),rank={gone:0,aban:1,haz:2};
+  [...seen.sort((a,b)=>rank[a.k]-rank[b.k]||c.distanceTo(a)-c.distanceTo(b)).slice(0,220),...finds.filter(f=>v.contains(f)).map(f=>({...f,k:'mine'}))].forEach(s=>{const m=L.marker(s,{icon:icon(s),title:s.name,alt:s.name}).on('click',()=>open(s)).addTo(pins);m.getElement().querySelector('span').textContent=s.name});
+  const here=seen.length+(map.getZoom()>=15?shapes.getLayers().length:0),n=around(c,25000)[0];
+  $('near').hidden=!n&&!here;$('near').className=n?n[1].k:'gone';$('near').querySelector('i').className=n?n[1].k:'gone';
+  $('near').querySelector('span').textContent=here?here+' vanished '+(here==1?'place':'places')+' on screen':'Nearest: '+(n?n[1].name:'');$('near').querySelector('em').textContent=here?'List ›':n?dist(n[0])+' ›':''}
 const list=(title,rows,extra)=>{target=null;drop.remove();$('card').replaceChildren(el('h2',{textContent:title}),...rows,...(extra||[]));sheet(true)};
-$('near').onclick=()=>list('What used to be around here',around(from(),25000).slice(0,60).map(a=>row(a[1],dist(a[0]))),missed.length?[el('p',{className:'soft',textContent:'Could not reach: '+missed.join(', ')+'.'})]:[]);
+$('near').onclick=()=>list('Gone from today’s map'+(cur?', '+cur.label:''),around(map.getCenter(),25000).slice(0,80).map(a=>row(a[1],dist(a[0]))),missed.length?[el('p',{className:'soft',textContent:'Could not reach: '+missed.join(', ')+'.'})]:[]);
 
 /* ---------- tap a spot, pin it, get guided there ---------- */
 let finds=store.get('finds',[]),target=null,guiding=null,line=null;
@@ -978,22 +999,23 @@ function exact(){
 function open(s,move){
   const f=finds.find(x=>x.id==s.id),spot=s.k=='spot';target=s;
   drop.setLatLng(s).addTo(map);
-  const close=around(L.latLng(s),3300).filter(a=>a[1].id!=s.id).slice(0,6);
+  
   const note=f&&el('textarea',{rows:2,value:f.note||'',placeholder:'Your notes','aria-label':'Notes',onchange:e=>{f.note=e.target.value;keep()}});
   $('card').replaceChildren(...[s.img&&el('img',{src:s.img,alt:'',loading:'lazy'}),el('h2',{id:'ct'}),el('p',{className:'far',id:'cf'}),
-    !spot&&el('p',{textContent:[WORD[s.k],s.what,s.when,s.where].filter(Boolean).join(' · ')}),s.about&&el('p',{textContent:s.about}),
+    !spot&&el('p',{textContent:[WORD[s.k],s.what,s.when,s.where].filter(Boolean).join(' · ')}),s.about&&el('p',{textContent:s.about}),s.k=='haz'&&el('p',{className:'warn',textContent:'Stay out and stand well back. Old mines have hidden drops, bad air and ground that caves in.'}),
     el('div',{className:'acts'},el('button',{className:'btn go',textContent:'Guide me there',onclick:()=>guide(s)}),
       el('a',{className:'btn',href:'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng,target:'_blank',rel:'noopener',textContent:'Google Maps'}),
       el('button',{className:'btn',textContent:f?'Remove':'Save',onclick:()=>{finds=f?finds.filter(x=>x.id!=s.id):[...finds,{id:s.id,name:s.name||'Spot from '+(cur?cur.label:'today'),what:s.what,when:s.when,lat:s.lat,lng:s.lng,src:s.src,url:s.url,note:'',at:Date.now()}];keep();f?shut():open({...s,k:'mine',name:s.name||finds.at(-1).name})}}),
       s.url&&el('a',{className:'btn',href:s.url,target:'_blank',rel:'noopener',textContent:'History'})),note,
-    el('p',{className:'soft',id:'ca'}),el('h3',{textContent:spot?'What used to be near this spot':'Also near here'}),
-    ...(close.length?close.map(a=>row(a[1],dist(a[0]))):[el('p',{className:'soft',textContent:'Nothing recorded within 2 miles. Slide the year and look at the old map itself: buildings, mines and roads are drawn on it.'})])].filter(Boolean));
-  sheet(true);live();if(!move){setFollow(false);map.panInside(s,{paddingTopLeft:[40,130],paddingBottomRight:[40,$('bottom').offsetHeight+30]})}
+    el('p',{className:'soft',id:'ca'}),el('h3',{textContent:spot?'What used to be near this spot':'Also gone near here'}),el('div',{id:'cl'})].filter(Boolean));
+  sheet(true);relist();if(!move){setFollow(false);map.panInside(s,{paddingTopLeft:[40,130],paddingBottomRight:[40,$('bottom').offsetHeight+30]})}
   if(move){setFollow(false);const z=Math.max(map.getZoom(),16);map.setView(map.unproject(map.project(s,z).add([0,$('bottom').offsetHeight/2-50]),z),z)}
 }
+function relist(){live();if(!$('cl')||!target)return;const c=around(L.latLng(target),3300,true).filter(a=>a[1].id!=target.id).slice(0,10);
+  $('cl').replaceChildren(...(c.length?c.map(a=>row(a[1],dist(a[0]))):[el('p',{className:'soft',textContent:'No lost places on record within 2 miles for this year. The old map itself still shows buildings, mines and roads.'})]))}
 function live(){
   if(target&&$('ct')){$('ct').textContent=target.k=='spot'?'This spot'+(cur?' in '+cur.label:' today'):target.name;$('cf').textContent=awayText(target);
-    $('ca').textContent=[target.k=='gone'?'The recorded position is a center point, so check it against the old map.':'',exact(),target.lat.toFixed(6)+', '+target.lng.toFixed(6)].filter(Boolean).join(' ')}
+    $('ca').textContent=[target.k=='gone'&&!target.to?'The recorded position is a center point, so check it against the old map.':'',exact(),target.lat.toFixed(6)+', '+target.lng.toFixed(6)].filter(Boolean).join(' ')}
   aim()}
 function aim(){
   if(!guiding)return;
