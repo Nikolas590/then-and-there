@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Then and There</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -673,105 +673,97 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#17201c;--mute:#5a665f;--line:#dfe4e1;--soft:#eef2ef;--gone:#c2331a;--aban:#8a5a12;--hist:#1f6a4a;--gps:#0a66ff;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#141b18;--ink:#eef3f0;--mute:#a3b0a9;--line:#2e3833;--soft:#202a25;--gone:#ff7a5e;--aban:#e2a94b;--hist:#63c598;--gps:#5b9bff;--on:#101613}}
+@media(prefers-color-scheme:dark){:root{--bg:#141b18;--ink:#eef3f0;--mute:#a3b0a9;--line:#2e3833;--soft:#202a25;--gone:#ff7a5e;--aban:#e2a94b;--hist:#63c598;--gps:#6fa8ff;--on:#101613}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.4 Overpass,system-ui,sans-serif}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Overpass,system-ui,sans-serif}
 button,input,textarea,a.btn{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 [hidden]{display:none!important}
-#stage{position:relative;flex:1;min-height:0}
 #map{position:absolute;inset:0;background:#d9ded9;font:inherit;z-index:0}
-.leaflet-container .leaflet-control-attribution{font-size:10px;max-width:78vw}
+.leaflet-container .leaflet-control-attribution{font-size:10px}
+.float{background:var(--bg);box-shadow:0 2px 10px #0004;border-radius:14px}
 #top{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;max-width:520px}
-#find{display:flex;background:var(--bg);border-radius:12px;box-shadow:0 2px 10px #0004}
-#q{flex:1;border:0;background:none;padding:0 14px;height:48px;font-size:16px;outline-offset:-3px;border-radius:12px}
-#find button{width:64px;font-weight:600;color:var(--gone)}
-#hits{background:var(--bg);border-radius:12px;margin-top:6px;box-shadow:0 2px 10px #0004;max-height:45vh;overflow:auto}
+#find{display:flex}
+#q{flex:1;border:0;background:none;padding:0 14px;height:48px;font-size:16px;outline-offset:-3px;border-radius:14px}
+#find button{width:72px;font-weight:600;color:var(--gone)}
+#hits{margin-top:6px;max-height:45vh;overflow:auto}
 #msg{margin-top:6px;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 12px;font-size:14px}
-#side{position:absolute;z-index:4;right:10px;bottom:28px;display:grid;gap:8px}
-#side button{width:48px;height:48px;border-radius:12px;background:var(--bg);box-shadow:0 2px 8px #0004;display:grid;place-items:center;font-size:13px;font-weight:600}
-#side svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#gps[aria-pressed=true]{background:var(--gps);color:#fff}
-#panel{flex:none;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);position:relative;z-index:6}
-#fade{display:flex;align-items:center;gap:12px;padding:8px 14px 0;font-weight:600;font-size:14px}
-#fade input{flex:1;height:36px;accent-color:var(--gone)}
-nav{display:flex;padding:0 8px}
-nav button{flex:1;height:46px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--gone)}
-.pane{position:relative;height:172px;overflow:auto;transition:height .2s}
-#panel.big .pane{height:52vh}#panel.min .pane{display:none}
-#eras{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 4px;scroll-snap-type:x proximity;scroll-padding:0 14px}
-.era{flex:none;width:128px;text-align:left;background:var(--soft);border-radius:10px;padding:8px 10px;scroll-snap-align:start;border:2px solid transparent}
-.era b{display:block;font-size:22px;font-weight:800;line-height:1.15}
-.era span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.era[aria-pressed=true]{border-color:var(--gone)}
-.note{padding:6px 14px 10px;margin:0;font-size:13px;color:var(--mute)}
-#kinds{display:flex;gap:8px;padding:10px 14px 4px;flex-wrap:wrap}
-#kinds button{height:44px;padding:0 12px;border-radius:22px;border:2px solid var(--c);color:var(--c);font-size:14px;font-weight:600}
-#kinds button[aria-pressed=true]{background:var(--c);color:var(--on)}
-.row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);min-height:52px}
-.row i{flex:none;width:14px;height:14px;background:var(--c)}
+#ask{margin-top:6px;background:var(--gps);color:var(--on);border-radius:14px;width:100%;min-height:50px;padding:8px 14px;font-weight:600}
+#guide{margin-top:6px;display:flex;align-items:center;gap:12px;padding:10px 14px}
+#guide svg{width:34px;height:34px;flex:none;fill:var(--gps)}
+#guide div{flex:1}#guide b{display:block;font-size:24px;font-weight:800;line-height:1.1}#guide small{color:var(--mute);font-size:14px}
+#bottom{position:absolute;z-index:6;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#side{display:grid;gap:8px;margin:0 10px 26px}
+#side button{width:50px;height:50px;display:grid;place-items:center;font-size:13px;font-weight:600}
+#side svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#side button[aria-pressed=true]{background:var(--gps);color:var(--on)}
+.sheet{width:100%;background:var(--bg);box-shadow:0 -2px 12px #0003;border-radius:18px 18px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#yr{display:flex;align-items:center;gap:6px}
+#yr button{width:48px;height:48px;font-size:30px;line-height:1;border-radius:12px;background:var(--soft);flex:none}
+#yr button:disabled{opacity:.35}
+#yr div{flex:1;text-align:center}
+#yr b{display:block;font-size:34px;font-weight:800;line-height:1.05}
+#yr small{display:block;color:var(--mute);font-size:13px;line-height:1.25}
+#sl{width:100%;height:38px;margin:4px 0 0;accent-color:var(--gone)}
+#ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:600;margin-top:-6px}
+#near{display:flex;width:100%;min-height:44px;align-items:center;gap:10px;text-align:left;margin-top:6px;border-top:1px solid var(--line);padding-top:6px;font-weight:600;font-size:15px}
+#near span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#near em{font-style:normal;color:var(--mute);font-weight:400;font-size:14px}
+#card{max-height:31vh;overflow:auto;position:relative}
+#x{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:26px;z-index:1}
+#card h2{margin:2px 44px 0 0;font-size:22px;font-weight:800;line-height:1.15}
+#card h3{font-size:15px;margin:12px 0 0;font-weight:800}
+#card p{margin:4px 0;font-size:15px}#card .far{font-size:17px;font-weight:600}
+#card img{float:right;width:100px;max-height:100px;object-fit:cover;border-radius:8px;margin:40px 0 6px 10px}
+.soft{color:var(--mute);font-size:13px!important}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;clear:both}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;text-decoration:none}
+.btn.go{background:var(--gps);color:var(--on)}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px;font-size:16px;margin-top:8px}
+.row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid var(--line);min-height:50px}
+#hits .row{padding:9px 14px}
+.row i,#near i{flex:none;width:14px;height:14px;background:var(--c)}
 .row div{flex:1}.row b{display:block;font-weight:600;line-height:1.25}.row small{color:var(--mute);font-size:13px}
 .row em{font-style:normal;font-size:13px;color:var(--mute);flex:none}
 .gone{--c:var(--gone)}.aban{--c:var(--aban)}.hist{--c:var(--hist)}.mine{--c:var(--gps)}
 i.gone{clip-path:polygon(0 0,50% 32%,100% 0,68% 50%,100% 100%,50% 68%,0 100%,32% 50%)}
 i.aban{clip-path:polygon(50% 0,100% 100%,0 100%)}i.hist{border-radius:50%}i.mine{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-#card{padding:12px 14px 14px}
-#card h2{margin:0 40px 2px 0;font-size:22px;font-weight:800;line-height:1.15}
-#card p{margin:4px 0;font-size:15px}
-#card img{float:right;width:110px;max-height:110px;object-fit:cover;border-radius:8px;margin:0 0 6px 10px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;clear:both}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--soft);font-weight:600;font-size:15px;text-decoration:none}
-.btn.go{background:var(--gone);color:var(--on)}
-#x{position:absolute;right:6px;top:4px;width:44px;height:44px;font-size:26px}
-textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px;font-size:16px;margin-top:8px}
-#lift{position:absolute;top:-24px;left:50%;margin-left:-32px;width:64px;height:28px;background:var(--bg);border-radius:12px 12px 0 0;display:grid;place-items:center;border:1px solid var(--line);border-bottom:0}
-#lift::before{content:"";width:30px;height:4px;border-radius:2px;background:var(--mute)}
-.pin{display:grid;place-items:center}
-.pin i{display:block;width:17px;height:17px;background:var(--c);filter:none}
-.pin{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #0008);--gone:#c2331a;--aban:#8a5a12;--hist:#1f6a4a;--gps:#0a66ff}
+.pin{display:grid;place-items:center;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #0008);--gone:#c2331a;--aban:#8a5a12;--hist:#1f6a4a;--gps:#0a66ff}
+.pin i{display:block;width:17px;height:17px;background:var(--c)}
 .pin span{position:absolute;left:28px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:#111;background:#ffffffd9;padding:1px 5px;border-radius:4px;display:none}
 .names .pin span{display:block}
-.me{width:20px;height:20px;border-radius:50%;background:#0a66ff;border:3px solid #fff;box-shadow:0 1px 5px #0008}
-@media(min-width:900px){body{flex-direction:row-reverse}#panel{width:380px;border-top:0;border-right:1px solid var(--line);overflow:auto}#panel .pane,#panel.big .pane,#panel.min .pane{display:block;height:auto}#panel .pane[hidden]{display:none}#eras{flex-wrap:wrap}#lift{display:none}#stage{height:100%}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.me{position:relative;width:22px;height:22px;border-radius:50%;background:#0a66ff;border:3px solid #fff;box-shadow:0 1px 6px #000a}
+.me u{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-60px 0 0 -30px;transform-origin:50% 100%;background:radial-gradient(circle at 50% 100%,#0a66ffb0,#0a66ff00 70%);clip-path:polygon(50% 100%,12% 0,88% 0);display:none}
+.drop svg{width:36px;height:46px;filter:drop-shadow(0 2px 2px #0007)}
+@media(min-width:900px){#bottom{left:12px;right:auto;bottom:12px;width:400px}.sheet{border-radius:18px}}
 </style>
 </head>
 <body>
-<main id="stage">
-  <div id="map"></div>
-  <div id="top">
-    <form id="find" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search a place, lost town or coordinates" placeholder="Search a place or lost town"><button>Search</button></form>
-    <div id="hits" hidden></div>
-    <div id="msg" role="status" hidden></div>
-  </div>
+<div id="map"></div>
+<div id="top">
+  <form id="find" class="float" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search a place, lost town or coordinates" placeholder="Search a place or lost town"><button>Search</button></form>
+  <div id="hits" class="float" hidden></div>
+  <button id="ask" hidden></button>
+  <div id="guide" class="float" hidden><svg viewBox="0 0 24 24"><path id="arrow" d="M12 2l7 19-7-4-7 4z"/></svg><div><b id="gd"></b><small id="gn"></small></div><button class="btn" id="gstop">Stop</button></div>
+  <div id="msg" role="status" hidden></div>
+</div>
+<div id="bottom">
   <div id="side">
-    <button id="base" aria-label="Change today's map">Street</button>
-    <button id="gps" aria-label="Follow my location" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button id="saved" class="float">Saved</button>
+    <button id="blend" class="float" aria-pressed="false" aria-label="See today's map through the old one">Blend</button>
+    <button id="base" class="float" aria-label="Change today's map">Street</button>
+    <button id="gps" class="float" aria-label="Go to my location" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
   </div>
-</main>
-<section id="panel" aria-label="Explore">
-  <button id="lift" aria-label="Resize panel"></button>
-  <label id="fade"><span>Today</span><input id="op" type="range" min="0" max="100" value="80" aria-label="Fade between today and the old map"><span id="then">Old map</span></label>
-  <nav role="tablist">
-    <button role="tab" data-t="maps" aria-selected="true">Old maps</button>
-    <button role="tab" data-t="lost" aria-selected="false">Lost places</button>
-    <button role="tab" data-t="mine" aria-selected="false">My finds</button>
-  </nav>
-  <div class="pane" id="p-maps"><div id="eras"></div><p class="note" id="eranote">Finding old maps here.</p></div>
-  <div class="pane" id="p-lost" hidden>
-    <div id="kinds">
-      <button class="gone" data-k="gone" aria-pressed="true">Gone</button>
-      <button class="aban" data-k="aban" aria-pressed="true">Abandoned</button>
-      <button class="hist" data-k="hist" aria-pressed="true">Historic</button>
-    </div>
-    <p class="note" id="lostnote">Looking for lost places.</p><div id="lost"></div>
-  </div>
-  <div class="pane" id="p-mine" hidden><div id="mine"></div><p class="note">Press and hold the map to mark a spot. Finds are kept only in this browser, so export a copy now and then.</p><div class="acts" style="padding:0 14px 14px"><button class="btn" id="gpx">Export finds (GPX)</button></div></div>
-  <div class="pane" id="p-card" hidden><button id="x" aria-label="Close">×</button><div id="card"></div></div>
-</section>
+  <section class="sheet" id="time" aria-label="Year">
+    <div id="yr"><button id="prev" aria-label="Earlier map">‹</button><div aria-live="polite"><b id="year">Today</b><small id="what">Finding old maps here</small></div><button id="next" aria-label="Later map">›</button></div>
+    <input id="sl" type="range" min="0" max="0" value="0" step="1" aria-label="Year">
+    <div id="ends"><span id="first"></span><span>Today</span></div>
+    <button id="near" hidden><i></i><span></span><em></em></button>
+  </section>
+  <section class="sheet" id="cardbox" hidden style="position:relative" aria-label="Details"><button id="x" aria-label="Close">×</button><div id="card"></div></section>
+</div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -790,49 +782,77 @@ const inBox=(p,[s,w,n,e])=>p.lat>=s&&p.lat<=n&&p.lng>=w&&p.lng<=e;
 const US=[[24,-125,49.5,-66],[51,-180,72,-129],[18.5,-161,22.5,-154],[17.5,-67.5,18.6,-64.5]],JP=[24,122.5,46,146],GB=[49.8,-7.6,60.9,1.9];
 const inUS=p=>US.some(b=>inBox(p,b));
 
+
 /* ---------- map ---------- */
-const v0=store.get('view',{c:[39.8,-105.51],z:12});
-const map=L.map('map',{zoomControl:false,maxZoom:19}).setView(v0.c,v0.z);
-map.attributionControl.setPrefix('');
+const v0=store.get('view',{c:[39.8,-105.51],z:14});
+const map=L.map('map',{zoomControl:false,maxZoom:20,attributionControl:false}).setView(v0.c,v0.z);
+L.control.attribution({position:'topright',prefix:false}).addTo(map);
+document.querySelector('.leaflet-top.leaflet-right').style.top='calc(62px + env(safe-area-inset-top))';
 map.createPane('old').style.zIndex=250;
 const OSM='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const bases=[['Street',L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:OSM})],
-['Photo',L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'})],
-['Topo',L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,attribution:'USGS The National Map'})]];
+const bases=[['Street',L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:OSM})],
+['Photo',L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri, Maxar'})]];
 let bi=store.get('base',0)%bases.length;
-const setBase=()=>{bases.forEach(b=>b[1].remove());bases[bi][1].addTo(map);$('base').textContent=bases[bi][0];store.set('base',bi)};
-setBase();
-$('base').onclick=()=>{bi=(bi+1)%bases.length;setBase();if(bases[bi][0]=='Topo'&&!inUS(map.getCenter()))say('The Topo map only covers the United States.')};
+const setBase=()=>{bases.forEach(b=>b[1].remove());bases[bi][1].addTo(map);$('base').textContent=bases[bi][0];store.set('base',bi)};setBase();
+$('base').onclick=()=>{bi=(bi+1)%bases.length;setBase();if(cur&&!blend)say("That changes today's map. Tap Blend or slide to Today to see it.")};
 
-/* ---------- live GPS ---------- */
-let me=null,dot,ring,follow=false,watch=null;
+/* ---------- live GPS, always on ---------- */
+let me=null,acc=0,dot,ring,follow=false,watch=null,heading=null;
 const setFollow=f=>{follow=f;$('gps').setAttribute('aria-pressed',f)};
+const ask=t=>{$('ask').hidden=!t;$('ask').textContent=t||''};
 function startGPS(){
-  if(!window.isSecureContext||!navigator.geolocation){say('Live location only works when the app is opened from an https web address.',12000);return}
-  setFollow(true);
-  if(me)map.setView(me,Math.max(map.getZoom(),14));
-  if(watch!=null)return;
-  let first=true;
+  if(!window.isSecureContext||!navigator.geolocation)return ask('Open this app from its https link to use your location');
+  setFollow(true);if(me)map.setView(me,Math.max(map.getZoom(),16));
+  if(watch!=null)return;let first=true;
   watch=navigator.geolocation.watchPosition(p=>{
-    me=L.latLng(p.coords.latitude,p.coords.longitude);
-    if(!dot){ring=L.circle(me,{radius:p.coords.accuracy,color:'#0a66ff',weight:1,fillOpacity:.1,interactive:false}).addTo(map);dot=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20]}),zIndexOffset:1000,title:'You are here'}).addTo(map)}
-    dot.setLatLng(me);ring.setLatLng(me).setRadius(p.coords.accuracy);
-    if(follow)map.setView(me,first?Math.max(map.getZoom(),13):map.getZoom());
-    if(first)say('GPS accurate to about '+Math.round(p.coords.accuracy*3.281)+' ft.');
-    first=false;
-  },e=>{
-    if(e.code==1){navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);say('Location is off for this site. Allow it in your browser settings, then tap the target button.',12000)}
-    else if(!me)say('Still waiting for a GPS signal. It works best outdoors.')
-  },{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+    me=L.latLng(p.coords.latitude,p.coords.longitude);acc=p.coords.accuracy;ask('');
+    if(!dot){ring=L.circle(me,{radius:acc,color:'#0a66ff',weight:1,fillOpacity:.12,interactive:false}).addTo(map);dot=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="me"><u></u></div>',iconSize:[22,22]}),zIndexOffset:2000,interactive:false}).addTo(map);turn()}
+    dot.setLatLng(me);ring.setLatLng(me).setRadius(acc);
+    if(follow)map.setView(me,first?16:map.getZoom());first=false;live();
+  },e=>{if(e.code==1){navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);ask('Turn on location so the map can show where you are. Allow it in Safari, then tap here.')}else if(!me)say('Waiting for a GPS signal. It works best outdoors.')},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
 }
-$('gps').onclick=()=>follow&&me?setFollow(false):startGPS();
+let compass=false;const turn=()=>{const u=dot?.getElement()?.querySelector('u');if(u&&heading!=null){u.style.display='block';u.style.transform='rotate('+heading+'deg)'}};
+async function startCompass(){if(compass||!window.DeviceOrientationEvent)return;compass=true;
+  try{if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!='granted')return}catch{return}
+  const h=e=>{const a=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(a!=null&&(heading==null||Math.abs(a-heading)>2)){heading=a;turn();aim()}};
+  addEventListener('deviceorientation',h);addEventListener('deviceorientationabsolute',h)}
+$('gps').onclick=()=>{startCompass();startGPS()};$('ask').onclick=()=>{startCompass();startGPS()};
 map.on('dragstart',()=>setFollow(false));
 
-/* ---------- old maps ---------- */
-const TopoYear=L.TileLayer.extend({getTileUrl(c){
-  const z=this._getZoomForUrl(),s=this.getTileSize().x,w=40075016.6856/(256*2**z)*s,o=20037508.3428,x=c.x*w-o,y=o-c.y*w,px=s*Math.min(2,Math.ceil(devicePixelRatio||1));
-  return 'https://historical1.arcgis.com/arcgis/rest/services/USA_Historical_Topo_Maps/ImageServer/exportImage?'+qs({bbox:[x,y-w,x+w,y].join(),bboxSR:3857,imageSR:3857,size:px+','+px,format:'jpgpng',transparent:true,mosaicRule:JSON.stringify({mosaicMethod:'esriMosaicLockRaster',lockRasterIds:[this.options.oid]}),f:'image'})}});
-const tl=(u,o)=>()=>L.tileLayer(u,{pane:'old',maxZoom:19,...o});
+/* ---------- distance and direction ---------- */
+const dist=m=>m<305?Math.round(m*3.281)+' ft':(m/1609.34).toFixed(m<16000?1:0)+' mi';
+const bear=(a,b)=>{const r=Math.PI/180,d=(b.lng-a.lng)*r;return(Math.atan2(Math.sin(d)*Math.cos(b.lat*r),Math.cos(a.lat*r)*Math.sin(b.lat*r)-Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos(d))/r+360)%360};
+const DIR=['north','north-east','east','south-east','south','south-west','west','north-west'];
+const from=()=>me||map.getCenter();
+const far=s=>dist(from().distanceTo(s));
+const awayText=s=>me?(me.distanceTo(s)<=Math.max(acc,6)?'You are standing here':far(s)+' '+DIR[Math.round(bear(me,s)/45)%8]+' of you'):'Turn on location to see how far this is';
+
+/* ---------- years ---------- */
+const MW=20037508.3428,mx=lo=>lo*MW/180,my=la=>Math.log(Math.tan((90+la)*Math.PI/360))*MW/Math.PI;
+const Sheet=L.GridLayer.extend({createTile(c,done){
+  const d=document.createElement('div'),S=this.getTileSize().x,w=2*MW/(2**c.z)*(S/256),x=c.x*w-MW,y=MW-c.y*w,[W,B,E,N]=this.options.m,a=Math.max(x,W),b=Math.min(x+w,E),t=Math.min(y,N),u=Math.max(y-w,B);
+  if(b-a<w/S||t-u<w/S){setTimeout(()=>done(null,d));return d}
+  const k=Math.min(2,Math.ceil(devicePixelRatio||1)),pw=(b-a)/w*S,ph=(t-u)/w*S,g=new Image;g.alt='';
+  g.style.cssText='position:absolute;max-width:none;left:'+(a-x)/w*S+'px;top:'+(y-t)/w*S+'px;width:'+(pw+.5)+'px;height:'+(ph+.5)+'px';
+  g.onload=()=>done(null,d);g.onerror=()=>done('failed',d);
+  g.src='https://historical1.arcgis.com/arcgis/rest/services/USA_Historical_Topo_Maps/ImageServer/exportImage?'+qs({bbox:[a,u,b,t].join(),bboxSR:3857,imageSR:3857,size:Math.max(1,Math.round(pw*k))+','+Math.max(1,Math.round(ph*k)),format:'jpgpng',transparent:true,mosaicRule:JSON.stringify({mosaicMethod:'esriMosaicLockRaster',lockRasterIds:[this.options.oid]}),f:'image'});
+  d.append(g);return d}});
+let topos=[],topoBox=null,topoWhere='';
+async function loadTopos(){
+  const z=map.getZoom(),v=map.getBounds();if(!inUS(map.getCenter())||z<9){topos=[];topoBox=null;return}
+  const where='Category=1 AND '+(z<11?'Map_Scale BETWEEN 100000 AND 125000':z<13?'Map_Scale BETWEEN 48000 AND 125000':'Map_Scale<=250000');
+  if(topoBox&&where==topoWhere&&topoBox.contains(v))return;
+  const b=v.pad(z>=15?1:.4),j=await getJSON('https://historical1.arcgis.com/arcgis/rest/services/USA_Historical_Topo_Maps/ImageServer/query?'+qs({where,geometry:b.toBBoxString(),geometryType:'esriGeometryEnvelope',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'OBJECTID,Map_Name,Date_On_Map,Map_Scale,N_Lat,S_Lat,W_Long,E_Long',returnGeometry:false,f:'json'}));
+  topos=j.features.map(f=>f.attributes).filter(a=>a.Date_On_Map&&a.N_Lat>a.S_Lat&&a.E_Long>a.W_Long).map(a=>({id:'u'+a.OBJECTID,year:a.Date_On_Map,label:String(a.Date_On_Map),name:a.Map_Name,src:'USGS survey map',scale:a.Map_Scale,b:[a.W_Long,a.S_Lat,a.E_Long,a.N_Lat],
+    make:()=>new Sheet({pane:'old',tileSize:512,maxZoom:20,oid:a.OBJECTID,m:[mx(a.W_Long)-70,my(a.S_Lat)-70,mx(a.E_Long)+70,my(a.N_Lat)+70],bounds:[[a.S_Lat-.001,a.W_Long-.001],[a.N_Lat+.001,a.E_Long+.001]],attribution:'USGS historical maps, Esri'})}));
+  topoBox=b;topoWhere=where}
+function fill(){ /* the closest-dated sheet for every part of the screen */
+  const v=map.getBounds(),out=new Map,w=v.getWest(),s=v.getSouth(),dx=(v.getEast()-w)/9,dy=(v.getNorth()-s)/12;
+  const usable=topos.some(m=>m.scale<=125000)?topos.filter(m=>m.scale<=125000):topos;
+  const best=p=>{let q=null;for(const m of usable)if(covers(m,p)){const d=Math.abs(m.year-cur.year);if(!q||d<q.d||(d==q.d&&m.scale<q.m.scale))q={m,d}}return q};
+  for(let i=0;i<9;i++)for(let k=0;k<12;k++){const q=best({lng:w+dx*(i+.5),lat:s+dy*(k+.5)});if(q)out.set(q.m.id,q)}
+  return[...out.values()].sort((a,b)=>b.d-a.d||b.m.scale-a.m.scale).slice(-24).map(q=>q.m)}
+const tl=(u,o)=>()=>L.tileLayer(u,{pane:'old',maxZoom:20,...o});
 const gsi=(id,ext,o)=>tl('https://cyberjapandata.gsi.go.jp/xyz/'+id+'/{z}/{x}/{y}.'+ext,{attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html">GSI Japan</a>',minNativeZoom:10,maxNativeZoom:17,...o});
 const kj=f=>tl('https://ktgis.net/kjmapw/kjtilemap/'+f+'/{z}/{x}/{y}.png',{tms:true,minNativeZoom:8,maxNativeZoom:15,attribution:'<a href="https://ktgis.net/kjmapw/">今昔マップ on the web</a>'});
 const FIXED=[
@@ -844,50 +864,56 @@ const FIXED=[
  {id:'j61',year:1961,label:'1961–69',name:'Air photo',src:'GSI Japan',box:JP,make:gsi('ort_old10','png')},
  {id:'j74',year:1974,label:'1974–78',name:'Colour air photo',src:'GSI Japan',box:JP,make:gsi('gazo1','jpg')},
  {id:'w14',year:2014,label:'2014',name:'Satellite photo',src:'Esri Wayback',box:[-85,-180,85,180],make:tl('https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/10/{z}/{y}/{x}',{maxNativeZoom:17,attribution:'Esri World Imagery Wayback'})}];
-async function topoAt(p){
-  const j=await getJSON('https://historical1.arcgis.com/arcgis/rest/services/USA_Historical_Topo_Maps/ImageServer/query?'+qs({where:'Category=1',geometry:JSON.stringify({x:p.lng,y:p.lat,spatialReference:{wkid:4326}}),geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'OBJECTID,Map_Name,Date_On_Map,Map_Scale',returnGeometry:false,orderByFields:'Date_On_Map',f:'json'}));
-  const seen=new Set;
-  return j.features.map(f=>f.attributes).filter(a=>{const k=a.Date_On_Map+'|'+a.Map_Scale;return a.Date_On_Map&&!seen.has(k)&&seen.add(k)}).map(a=>({id:'u'+a.OBJECTID,year:a.Date_On_Map,label:String(a.Date_On_Map),name:a.Map_Name,src:'USGS 1:'+Math.round(a.Map_Scale/1000)+'k',scale:a.Map_Scale,make:()=>new TopoYear('',{pane:'old',tileSize:512,maxZoom:19,oid:a.OBJECTID,attribution:'USGS historical topo, Esri'})}));
-}
+const covers=(m,p)=>p.lng>=m.b[0]&&p.lng<=m.b[2]&&p.lat>=m.b[1]&&p.lat<=m.b[3];
 async function warpAt(p){
-  const d=.004,j=await getJSON('https://mapwarper.net/api/v1/maps?'+qs({show_warped:1,bbox:[p.lng-d,p.lat-d,p.lng+d,p.lat+d].join(),per_page:50}));
+  const v=map.getBounds(),near=map.getZoom()>=15,d=.004,j=await getJSON('https://mapwarper.net/api/v1/maps?'+qs({show_warped:1,bbox:near?v.toBBoxString():[p.lng-d,p.lat-d,p.lng+d,p.lat+d].join(),per_page:50}));
   return j.data.map(m=>{const a=m.attributes,b=(a.bbox||'').split(',').map(Number);
     const y=+((String(a.date_depicted||'').match(/1[4-9]\d\d/)||String(a.title||'').match(/\b1[4-9]\d\d\b/)||[])[0]||0);
-    return {id:'m'+m.id,year:y,label:String(y),name:a.title||'Untitled map',src:'Map Warper',b,make:()=>L.tileLayer('https://mapwarper.net/maps/tile/'+(+m.id)+'/{z}/{x}/{y}.png',{pane:'old',maxZoom:19,bounds:[[b[1],b[0]],[b[3],b[2]]],attribution:'<a href="https://mapwarper.net/maps/'+(+m.id)+'">Map Warper</a>'})}})
-   .filter(m=>m.year&&m.b.length==4&&m.b[2]-m.b[0]<12&&p.lng>=m.b[0]&&p.lng<=m.b[2]&&p.lat>=m.b[1]&&p.lat<=m.b[3]);
+    return {id:'m'+m.id,year:y,label:String(y),name:a.title||'Untitled map',src:'Map Warper',b,make:()=>L.tileLayer('https://mapwarper.net/maps/tile/'+(+m.id)+'/{z}/{x}/{y}.png',{pane:'old',maxZoom:20,bounds:[[b[1],b[0]],[b[3],b[2]]],attribution:'<a href="https://mapwarper.net/maps/'+(+m.id)+'">Map Warper</a>'})}})
+   .filter(m=>m.year&&m.b.length==4&&m.b[2]-m.b[0]<1.5);
 }
-let eras=[],cur=null,layer=null,eraAt=null,eraRun=0,wantOldest=false,off=false;
-function show(m){
-  layer?.remove();layer=null;cur=m;off=!m;
-  if(m){layer=m.make();layer.setOpacity($('op').value/100);let bad=0,good=0;layer.on('tileload',()=>good++).on('tileerror',()=>{if(++bad==6&&!good)say('That old map has nothing at this spot. Try another year.')});layer.addTo(map);if(m.year<2014)store.set('year',m.year)}
-  $('then').textContent=m?m.label:'Old map';drawEras();
-}
-function drawEras(){
-  $('eras').replaceChildren(...eras.map(m=>el('button',{className:'era',title:m.name,'aria-pressed':String(cur?.id==m.id),onclick:()=>show(cur?.id==m.id?null:m)},el('b',{textContent:m.label,style:m.label.length>5?'font-size:18px;line-height:25px':''}),el('span',{textContent:m.name}),el('span',{textContent:m.src}))));
-}
-async function loadEras(force){
-  const p=map.getCenter();
-  if(!force&&eraAt&&p.distanceTo(eraAt)<1200)return;
-  eraAt=p;const run=++eraRun,failed=[];
-  $('eranote').textContent='Finding old maps here.';
-  const safe=(n,f)=>f.catch(()=>{failed.push(n);return[]});
-  const got=(await Promise.all([inUS(p)?safe('USGS topo maps',topoAt(p)):[],safe('Map Warper',warpAt(p))])).flat();
-  if(run!=eraRun)return;
-  eras=[...FIXED.filter(m=>inBox(p,m.box)),...got].sort((a,b)=>a.year-b.year);
-  const old=eras.filter(m=>m.year<2014),same=cur&&eras.find(m=>m.id==cur.id);
-  if(wantOldest&&old.length){show(old[0])}
-  else if(same||off)drawEras();
-  else if(old.length){const y=cur?.year||store.get('year',0);show(y?old.reduce((a,b)=>Math.abs(b.year-y)<Math.abs(a.year-y)?b:a):old[0])}
-  else show(null),off=false;
-  wantOldest=false;
-  $('eras').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});
-  $('eranote').textContent=(old.length?old.length+' old map'+(old.length>1?'s':'')+' cover the middle of your screen, oldest first. Tap one again to hide it.':'No old maps found at this spot. Move the map or search somewhere else.')+(failed.length?' Could not reach: '+failed.join(', ')+'.':'');
-}
-$('op').oninput=()=>layer?.setOpacity($('op').value/100);
 
-/* ---------- lost places ---------- */
-const spots=new Map,on=new Set(['gone','aban','hist']),pins=L.layerGroup().addTo(map),rails=L.layerGroup().addTo(map),drawn=new Set;
-const WORD={gone:'Gone',aban:'Abandoned',hist:'Historic',mine:'My find'};
+const band=()=>{const z=map.getZoom();return z<9?0:z<11?1:z<13?2:z<15?3:4};
+let stopZ,stops=[],cur=null,want=store.get('year',null),blend=false,shown=[],key='',edge=[],sheets=[],stopAt=null,run0=0;
+const alpha=()=>blend?.5:1;
+function paint(){
+  const v=map.getBounds(),here=cur?sheets.filter(m=>m.year==cur.year&&v.intersects([[m.b[1],m.b[0]],[m.b[3],m.b[2]]])).slice(0,16):[];
+  const parts=!cur?[]:cur.fixed?[[cur.id,cur.make]]:[...(edge=fill()),...here].map(m=>[m.id,m.make]);
+  const k=parts.map(p=>p[0]).join();note();if(k==key)return;key=k;
+  const old=shown;shown=parts.map(([id,make],i)=>{const o=old.find(s=>s.id==id);if(o){o.l.setZIndex(i+1);return o}const l=make();l.setOpacity(alpha());l.setZIndex(i+1);l.on('loading',()=>busy(1)).on('load',()=>busy(-1));l.addTo(map);return{id,l}});
+  old.filter(o=>!shown.includes(o)).forEach(o=>o.l.remove());
+}
+function note(){if(!cur)return;const ys=[...new Set(cur.fixed?[]:edge.map(m=>m.year).filter(y=>Math.abs(y-cur.year)>3))].sort();$('what').textContent=cur.name+', '+cur.src+(ys.length?'. Edges: '+(ys.length>2?ys[0]+' to '+ys.at(-1):ys.join(', ')):'')}
+const busy=n=>{$('what').style.opacity=n>0?.5:1};
+function label(){
+  $('year').textContent=cur?cur.label:'Today';
+  $('what').textContent=cur?cur.name+', '+cur.src:stops.length>1?'Slide left to go back in time':'No old maps found at this spot';
+  const i=cur?stops.indexOf(cur):stops.length-1;
+  $('sl').max=Math.max(0,stops.length-1);$('sl').value=i;$('prev').disabled=i<=0;$('next').disabled=i>=stops.length-1;$('first').textContent=stops.length>1?stops[0].label:'';
+}
+function pick(i,user){const s=stops[Math.max(0,Math.min(stops.length-1,i))];cur=s&&s.year?s:null;if(user){want=cur?cur.year:'now';store.set('year',want)}label();edge=[];paint();if(target)live()}
+$('sl').oninput=()=>pick(+$('sl').value,true);
+$('prev').onclick=()=>pick(+$('sl').value-1,true);$('next').onclick=()=>pick(+$('sl').value+1,true);
+$('blend').onclick=()=>{blend=!blend;$('blend').setAttribute('aria-pressed',blend);shown.forEach(s=>s.l.setOpacity(alpha()))};
+async function loadStops(){
+  const p=map.getCenter();if(stopAt&&p.distanceTo(stopAt)<Math.min(600,map.getBounds().getNorthEast().distanceTo(p)/2)&&(!topoBox||topoBox.contains(map.getBounds()))&&stopZ==band()){paint();return}
+  stopAt=p;stopZ=band();const run=++run0,bad=[];const safe=f=>f.catch(()=>{bad.push(1);return[]});
+  const [u,w]=await Promise.all([safe(loadTopos().then(()=>topos.filter(m=>covers(m,p)))),safe(warpAt(p))]);
+  if(run!=run0)return;
+  if(bad.length)stopAt=null;
+  sheets=w;const by=new Map;
+  const fine=u.filter(m=>m.scale<=125000);(fine.length?fine:u).forEach(m=>{const o=by.get(m.year);if(!o||m.scale<o.scale)by.set(m.year,m)});
+  w.filter(m=>covers(m,p)).forEach(m=>{const o=by.get(m.year);if(!o||m.b[2]-m.b[0]<.05)by.set(m.year,{...m,sheet:true})});
+  FIXED.filter(m=>inBox(p,m.box)).forEach(m=>by.set(m.year,{...m,fixed:true}));
+  stops=[...by.values()].sort((a,b)=>a.year-b.year);stops.push({id:'now',year:0,label:'Today'});
+  let i=stops.length-1;
+  if(want!='now'&&stops.length>1){const old=stops.slice(0,-1);i=want==null?0:old.reduce((a,b,n)=>Math.abs(b.year-want)<Math.abs(old[a].year-want)?n:a,0)}
+  pick(i);if(bad.length)$('what').textContent+=' (some old maps did not load)';
+}
+
+/* ---------- what used to be here ---------- */
+const spots=new Map,pins=L.layerGroup().addTo(map),rails=L.layerGroup().addTo(map),drawn=new Set;
+const WORD={gone:'Gone',aban:'Abandoned',hist:'Historic',mine:'Saved'};
 const nice=s=>{s=String(s||'').replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)};
 const add=s=>{if(isFinite(s.lat)&&isFinite(s.lng)&&!spots.has(s.id))spots.set(s.id,s)};
 const OVER=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
@@ -917,58 +943,75 @@ function osm(e){const t=e.tags||{},id='o'+e.type+e.id,b=e.bounds,lat=e.lat??(b&&
   const keys=Object.keys(t).join(' '),gone=/(^| )(demolished|razed)/.test(keys)||t.railway=='razed',ab=dead||/(^| )(abandoned|disused|ruins)/.test(keys)||t.historic=='ruins';
   if(!t.name&&(dead||!t.historic||/^(yes|wayside_cross|boundary_stone|milestone)$/.test(t.historic)))return;
   add({id,k:gone?'gone':ab?'aban':'hist',name:t.name||nice(t.historic),what:dead?'Old railway':kindOf(t),when:t.start_date||'',about:t.description||t.inscription||'',lat,lng,src:'OpenStreetMap',url:'https://www.openstreetmap.org/'+e.type+'/'+e.id})}
-const done={};let lostRun=0;
-async function loadLost(){
-  const run=++lostRun,z=map.getZoom(),v=map.getBounds(),failed=[];
-  if(z<8){drawLost();$('lostnote').textContent='Zoom in to look for lost places.';return}
-  const todo=SRC.filter(s=>z>=s.z&&s.ok(v)&&!(done[s.n]&&done[s.n].contains(v)));
-  drawLost();if(todo.length)$('lostnote').textContent='Looking for lost places.';
-  await Promise.all(todo.map(s=>{const b=v.pad(s.z==8?(z>=13?2:z>=11?.7:.1):(z>=13?.8:.2));return s.run(b).then(()=>{done[s.n]=b;if(run==lostRun)drawLost()}).catch(()=>failed.push(s.n))}));
-  if(run!=lostRun)return;
-  const n=drawLost();
-  $('lostnote').textContent=(n?n+' around here, nearest first.':'Nothing recorded around here.')+(z<11?' Zoom in for ruins and old buildings.':'')+(failed.length?' Could not reach: '+failed.join(', ')+'. Move the map to try again.':'');
-}
-const from=()=>me&&me.distanceTo(map.getCenter())<150000?me:map.getCenter();
-const far=s=>{const m=from().distanceTo(s)/1609.34;return m<.19?Math.round(m*5280)+' ft':m.toFixed(m<10?1:0)+' mi'};
-const icon=s=>L.divIcon({className:'pin '+s.k,html:'<i class="'+s.k+'"></i><span></span>',iconSize:[40,40]});
-const row=s=>el('button',{className:'row '+s.k,onclick:()=>open(s,true)},el('i',{className:s.k}),el('div',{},el('b',{textContent:s.name}),el('small',{textContent:[s.what,s.when,s.where].filter(Boolean).join(' · ')||WORD[s.k]})),el('em',{textContent:far(s)}));
-function drawLost(){
-  const v=map.getBounds(),o=from(),saved=finds.map(f=>f.id);
-  const mid=map.getCenter(),reach=Math.max(24000,mid.distanceTo(v.getNorthEast()));
-  const near=[...spots.values()].filter(s=>on.has(s.k)&&!saved.includes(s.id)&&mid.distanceTo(s)<reach).sort((a,b)=>o.distanceTo(a)-o.distanceTo(b)),all=near.filter(s=>v.contains(s));
-  pins.clearLayers();
-  $('map').classList.toggle('names',map.getZoom()>=13);
-  [...all.slice(0,250),...finds.filter(f=>v.contains(f)).map(f=>({...f,k:'mine'}))].forEach(s=>{const m=L.marker(s,{icon:icon(s),title:s.name,alt:s.name}).on('click',()=>open(s)).addTo(pins);m.getElement().querySelector('span').textContent=s.name});
-  $('lost').replaceChildren(...near.slice(0,100).map(row));return near.length;
-}
-$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));drawLost()};
 
-/* ---------- finds, details, tabs ---------- */
-let finds=store.get('finds',[]),tab='maps';
-const keep=()=>{if(!store.set('finds',finds))say('This browser would not save that. Private browsing can block saving.');drawMine();drawLost()};
-function drawMine(){$('mine').replaceChildren(...(finds.length?finds.map(f=>row({...f,k:'mine',what:f.note||f.what})):[el('p',{className:'note',textContent:'Nothing saved yet.'})]))}
-function pane(t){for(const n of['maps','lost','mine','card'])$('p-'+n).hidden=n!=t;if(t!='card')tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));$('panel').classList.remove('min');size()}
-const size=()=>setTimeout(()=>map.invalidateSize({pan:false}),230);
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)pane(b.dataset.t)};
-$('lift').onclick=()=>{const c=$('panel').classList;c.contains('big')?(c.remove('big'),c.add('min')):c.contains('min')?c.remove('min'):c.add('big');size()};
-$('x').onclick=()=>pane(tab);
-function open(s,move){
-  const f=finds.find(x=>x.id==s.id),ll=s.lat.toFixed(5)+', '+s.lng.toFixed(5);
-  const note=f&&el('textarea',{rows:2,value:f.note||'',placeholder:'What did you find here?','aria-label':'Notes',onchange:e=>{f.note=e.target.value;keep()}});
-  $('card').replaceChildren(...[s.img&&el('img',{src:s.img,alt:'',loading:'lazy'}),el('h2',{textContent:s.name}),
-    el('p',{textContent:[WORD[s.k],s.what,s.when,s.where].filter(Boolean).join(' · ')}),s.about&&el('p',{textContent:s.about}),
-    el('p',{textContent:far(s)+(from()===me?' from you':' from map centre')+' · '+ll}),
-    s.k=='gone'&&el('p',{className:'note',style:'padding:0',textContent:'Lost-place positions can be off by a few hundred feet or more. Check the old map.'}),note,
-    el('div',{className:'acts'},el('button',{className:'btn go',textContent:'See it on the oldest map',onclick:()=>{wantOldest=true;eraAt=null;setFollow(false);map.setView(s,Math.max(14,map.getZoom()));loadEras(true);pane('maps')}}),
-      el('button',{className:'btn',textContent:f?'Remove find':'Save find',onclick:()=>{finds=f?finds.filter(x=>x.id!=s.id):[...finds,{id:s.id,name:s.name,what:s.what,when:s.when,lat:s.lat,lng:s.lng,src:s.src,url:s.url,note:'',at:Date.now()}];keep();f?pane(tab):open({...s,k:'mine'})}}),
-      el('a',{className:'btn',href:'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng,target:'_blank',rel:'noopener',textContent:'Directions'}),
-      s.url&&el('a',{className:'btn',href:s.url,target:'_blank',rel:'noopener',textContent:s.src}))].filter(Boolean));
-  pane('card');if(move){setFollow(false);map.setView(s,Math.max(map.getZoom(),14))}
+const done={};let lostRun=0,missed=[];
+async function loadLost(){
+  const run=++lostRun,z=map.getZoom(),v=map.getBounds();drawLost();if(z<9)return;
+  const todo=SRC.filter(s=>z>=s.z&&s.ok(v)&&!(done[s.n]&&done[s.n].contains(v))),bad=[];
+  await Promise.all(todo.map(s=>{const b=v.pad(s.z==8?(z>=15?6:z>=13?2:.5):(z>=15?2:z>=13?.8:.2));return s.run(b).then(()=>{done[s.n]=b;if(run==lostRun)drawLost()}).catch(()=>bad.push(s.n))}));
+  if(run==lostRun){missed=bad;drawLost();if(target)live()}
 }
-map.on('contextmenu',e=>{const n='x'+Date.now();open({id:n,k:'mine',name:'Marked spot',what:'',lat:e.latlng.lat,lng:e.latlng.lng})});
-$('gpx').onclick=()=>{if(!finds.length)return say('Save a find first.');const x=s=>String(s||'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
+const icon=s=>L.divIcon({className:'pin '+s.k,html:'<i class="'+s.k+'"></i><span></span>',iconSize:[40,40]});
+const row=(s,d)=>el('button',{className:'row '+s.k,onclick:()=>open(s,true)},el('i',{className:s.k}),el('div',{},el('b',{textContent:s.name}),el('small',{textContent:[WORD[s.k],s.what,s.when].filter(Boolean).join(' · ')})),el('em',{textContent:d||far(s)}));
+const around=(p,max)=>[...spots.values()].map(s=>[p.distanceTo(s),s]).filter(a=>a[0]<max).sort((a,b)=>a[0]-b[0]);
+function drawLost(){
+  const v=map.getBounds(),c=map.getCenter(),ids=finds.map(f=>f.id);pins.clearLayers();
+  $('map').classList.toggle('names',map.getZoom()>=14);
+  [...[...spots.values()].filter(s=>!ids.includes(s.id)&&v.contains(s)).sort((a,b)=>c.distanceTo(a)-c.distanceTo(b)).slice(0,150),...finds.filter(f=>v.contains(f)).map(f=>({...f,k:'mine'}))].forEach(s=>{const m=L.marker(s,{icon:icon(s),title:s.name,alt:s.name}).on('click',()=>open(s)).addTo(pins);m.getElement().querySelector('span').textContent=s.name});
+  const n=around(from(),25000).find(a=>a[1].k!='hist')||around(from(),25000)[0];$('near').hidden=!n;
+  if(n){const s=n[1];$('near').className=s.k;$('near').querySelector('i').className=s.k;$('near').querySelector('span').textContent=(me?'Near you: ':'Nearby: ')+s.name;$('near').querySelector('em').textContent=dist(n[0])+' ›'}
+}
+const list=(title,rows,extra)=>{target=null;drop.remove();$('card').replaceChildren(el('h2',{textContent:title}),...rows,...(extra||[]));sheet(true)};
+$('near').onclick=()=>list('What used to be around here',around(from(),25000).slice(0,60).map(a=>row(a[1],dist(a[0]))),missed.length?[el('p',{className:'soft',textContent:'Could not reach: '+missed.join(', ')+'.'})]:[]);
+
+/* ---------- tap a spot, pin it, get guided there ---------- */
+let finds=store.get('finds',[]),target=null,guiding=null,line=null;
+const drop=L.marker([0,0],{icon:L.divIcon({className:'drop',html:'<svg viewBox="0 0 36 46"><path d="M18 45C18 45 34 27 34 17A16 16 0 1 0 2 17C2 27 18 45 18 45Z" fill="#c2331a" stroke="#fff" stroke-width="2"/><circle cx="18" cy="17" r="5.5" fill="#fff"/></svg>',iconSize:[36,46],iconAnchor:[18,45]}),zIndexOffset:1500,draggable:true});
+drop.on('dragend',()=>open({id:'x'+Date.now(),k:'spot',lat:drop.getLatLng().lat,lng:drop.getLatLng().lng}));
+const sheet=on=>{$('side').hidden=on;$('ends').hidden=on;$('cardbox').hidden=!on;if(on)$('card').scrollTop=0;$('near').style.display=on?'none':''};
+const keep=()=>{if(!store.set('finds',finds))say('This browser would not save that. Private browsing can block saving.');drawLost()};
+function exact(){
+  if(!cur)return'';
+  if(cur.scale)return'The '+cur.label+' map can be off by about '+Math.round(cur.scale/6000)*10+' ft at best'+(cur.year<1940?', and often more on surveys this old.':'.');
+  if(cur.sheet)return'This '+cur.label+' map was lined up by volunteers. Check it against a street or river that is still there.';
+  return'Old maps and photos can be off by a few dozen feet.'}
+function open(s,move){
+  const f=finds.find(x=>x.id==s.id),spot=s.k=='spot';target=s;
+  drop.setLatLng(s).addTo(map);
+  const close=around(L.latLng(s),3300).filter(a=>a[1].id!=s.id).slice(0,6);
+  const note=f&&el('textarea',{rows:2,value:f.note||'',placeholder:'Your notes','aria-label':'Notes',onchange:e=>{f.note=e.target.value;keep()}});
+  $('card').replaceChildren(...[s.img&&el('img',{src:s.img,alt:'',loading:'lazy'}),el('h2',{id:'ct'}),el('p',{className:'far',id:'cf'}),
+    !spot&&el('p',{textContent:[WORD[s.k],s.what,s.when,s.where].filter(Boolean).join(' · ')}),s.about&&el('p',{textContent:s.about}),
+    el('div',{className:'acts'},el('button',{className:'btn go',textContent:'Guide me there',onclick:()=>guide(s)}),
+      el('a',{className:'btn',href:'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng,target:'_blank',rel:'noopener',textContent:'Google Maps'}),
+      el('button',{className:'btn',textContent:f?'Remove':'Save',onclick:()=>{finds=f?finds.filter(x=>x.id!=s.id):[...finds,{id:s.id,name:s.name||'Spot from '+(cur?cur.label:'today'),what:s.what,when:s.when,lat:s.lat,lng:s.lng,src:s.src,url:s.url,note:'',at:Date.now()}];keep();f?shut():open({...s,k:'mine',name:s.name||finds.at(-1).name})}}),
+      s.url&&el('a',{className:'btn',href:s.url,target:'_blank',rel:'noopener',textContent:'History'})),note,
+    el('p',{className:'soft',id:'ca'}),el('h3',{textContent:spot?'What used to be near this spot':'Also near here'}),
+    ...(close.length?close.map(a=>row(a[1],dist(a[0]))):[el('p',{className:'soft',textContent:'Nothing recorded within 2 miles. Slide the year and look at the old map itself: buildings, mines and roads are drawn on it.'})])].filter(Boolean));
+  sheet(true);live();if(!move){setFollow(false);map.panInside(s,{paddingTopLeft:[40,130],paddingBottomRight:[40,$('bottom').offsetHeight+30]})}
+  if(move){setFollow(false);const z=Math.max(map.getZoom(),16);map.setView(map.unproject(map.project(s,z).add([0,$('bottom').offsetHeight/2-50]),z),z)}
+}
+function live(){
+  if(target&&$('ct')){$('ct').textContent=target.k=='spot'?'This spot'+(cur?' in '+cur.label:' today'):target.name;$('cf').textContent=awayText(target);
+    $('ca').textContent=[target.k=='gone'?'The recorded position is a center point, so check it against the old map.':'',exact(),target.lat.toFixed(6)+', '+target.lng.toFixed(6)].filter(Boolean).join(' ')}
+  aim()}
+function aim(){
+  if(!guiding)return;
+  if(!me){$('gd').textContent='Waiting for GPS';return}
+  const b=bear(me,guiding),d=me.distanceTo(guiding);
+  $('gd').textContent=d<=Math.max(acc,6)?'You are here':dist(d)+' '+DIR[Math.round(b/45)%8];
+  $('gn').textContent=(guiding.name||'Your pin')+' · GPS within '+Math.round(acc*3.281)+' ft';
+  $('arrow').setAttribute('transform','rotate('+(b-(heading||0))+' 12 12)');
+  line?line.setLatLngs([me,guiding]):line=L.polyline([me,guiding],{color:'#0a66ff',weight:5,dashArray:'2 10',lineCap:'round',interactive:false}).addTo(map)}
+function guide(s){startCompass();if(watch==null)startGPS();guiding=s;$('guide').hidden=false;aim();sheet(false);if(me){setFollow(false);map.fitBounds([me,[s.lat,s.lng]],{paddingTopLeft:[50,170],paddingBottomRight:[80,220],maxZoom:18})}}
+$('gstop').onclick=()=>{guiding=null;line?.remove();line=null;$('guide').hidden=true;if(!target)drop.remove()};
+function shut(){sheet(false);target=null;if(!guiding)drop.remove()}
+$('x').onclick=shut;
+map.on('click',e=>{if(!$('hits').hidden){$('hits').hidden=true;return}open({id:'x'+Date.now(),k:'spot',lat:e.latlng.lat,lng:e.latlng.lng})});
+$('saved').onclick=()=>list('Saved spots',finds.length?finds.map(f=>row({...f,k:'mine',what:f.note||f.what})):[el('p',{textContent:'Tap any spot on the map, then Save.'})],finds.length?[el('div',{className:'acts'},el('button',{className:'btn',id:'gpx',textContent:'Export (GPX)',onclick:gpx}))]:[]);
+function gpx(){const x=s=>String(s||'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
   const g='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Then and There" xmlns="http://www.topografix.com/GPX/1/1">\n'+finds.map(f=>`<wpt lat="${f.lat}" lon="${f.lng}"><name>${x(f.name)}</name><desc>${x([f.what,f.note].filter(Boolean).join(' - '))}</desc></wpt>`).join('\n')+'\n</gpx>';
-  const u=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'}));el('a',{href:u,download:'my-finds.gpx'}).click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+  const u=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'}));el('a',{href:u,download:'my-spots.gpx'}).click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 
 /* ---------- search ---------- */
 $('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').blur();
@@ -983,12 +1026,10 @@ $('find').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!
   if(!rows.length)return say(a.reason&&b.reason?'Search could not connect. Check your signal and try again.':'Nothing found for “'+q+'”.');
   $('hits').replaceChildren(...rows);$('hits').hidden=false};
 $('q').oninput=()=>{if(!$('q').value)$('hits').hidden=true};
-map.on('click',()=>$('hits').hidden=true);
 
 /* ---------- go ---------- */
-let t;const moved=()=>{clearTimeout(t);t=setTimeout(()=>{const c=map.getCenter();store.set('view',{c:[c.lat,c.lng],z:map.getZoom()});loadEras();loadLost()},700)};
-map.on('moveend',moved);drawMine();loadEras();loadLost();
-if(window.isSecureContext&&navigator.geolocation)startGPS();else say('Live location only works when the app is opened from an https web address.',12000);
+let t;const moved=()=>{clearTimeout(t);t=setTimeout(()=>{const c=map.getCenter();store.set('view',{c:[c.lat,c.lng],z:map.getZoom()});loadStops();loadLost()},500)};
+map.on('moveend',moved);loadStops();loadLost();startGPS();
 }
 </script>
 </body>
