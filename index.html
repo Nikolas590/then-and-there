@@ -948,7 +948,7 @@ const yr=d=>{const m=String(d||'').match(/^\d{4}/);return m?+m[0]:null};
 async function ohm(b,q){const j=await getJSON('https://overpass-api.openhistoricalmap.org/api/interpreter?'+qs({data:'[out:json][timeout:25];'+q}));
   j.elements.forEach(e=>{const t=e.tags||{},p=e.center||(e.bounds?{lat:(e.bounds.minlat+e.bounds.maxlat)/2,lon:(e.bounds.minlon+e.bounds.maxlon)/2}:e),id='h'+e.type+e.id,a=yr(t.start_date),z=yr(t.end_date);if(!z)return;
     const road=!!t.highway,what=road?'Old street':t.railway?'Old rail line':kindOf(t);
-    const s={id,k:'gone',name:t.name||(road?'Street that is gone':what=='Place'?'Structure':what),what,from:a,to:z,when:(a?a+' to ':'gone by ')+z,plain:!t.name,road,about:t['addr:street']?[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '):'',lat:p.lat,lng:p.lon,src:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/'+e.type+'/'+e.id};
+    const s={id,k:'gone',name:t.name||(road?'Street that is gone':what=='Place'?'Structure':what),what,from:a,to:z,when:a?a+' to '+z:'gone by '+z+', opening date unknown',plain:!t.name,road,about:t['addr:street']?[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '):'',lat:p.lat,lng:p.lon,src:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/'+e.type+'/'+e.id};
     add(s);
     if(e.geometry&&!forms.has(id)){const g=e.geometry.filter(Boolean).map(q=>[q.lat,q.lon]),shut=g.length>3&&g[0][0]==g.at(-1)[0]&&g[0][1]==g.at(-1)[1]&&!road;
       const l=(shut?L.polygon:L.polyline)(g,{renderer:ink,color:'#c2331a',weight:shut?1.5:3,dashArray:shut?null:'6 5',fillColor:'#c2331a',fillOpacity:.35});
@@ -977,11 +977,11 @@ function drawLost(){
   const v=map.getBounds(),c=map.getCenter(),ids=finds.map(f=>f.id);pins.clearLayers();
   $('map').classList.toggle('names',map.getZoom()>=14);
   shapes.clearLayers();if(map.getZoom()>=15)for(const{s,l}of forms.values())if(gone(s)&&v.intersects(l.getBounds()))shapes.addLayer(l);
-  const seen=[...spots.values()].filter(s=>!s.plain&&gone(s)&&!ids.includes(s.id)&&v.contains(s)),rank={gone:0,aban:1,haz:2};
+  const seen=[...spots.values()].filter(s=>!s.plain&&!s.road&&(s.k!='haz'||map.getZoom()>=14)&&gone(s)&&!ids.includes(s.id)&&v.contains(s)),rank={gone:0,aban:1,haz:2};
   [...seen.sort((a,b)=>rank[a.k]-rank[b.k]||c.distanceTo(a)-c.distanceTo(b)).slice(0,220),...finds.filter(f=>v.contains(f)).map(f=>({...f,k:'mine'}))].forEach(s=>{const m=L.marker(s,{icon:icon(s),title:s.name,alt:s.name}).on('click',()=>open(s)).addTo(pins);m.getElement().querySelector('span').textContent=s.name});
   const here=seen.length+(map.getZoom()>=15?shapes.getLayers().length:0),n=around(c,25000)[0];
   $('near').hidden=!n&&!here;$('near').className=n?n[1].k:'gone';$('near').querySelector('i').className=n?n[1].k:'gone';
-  $('near').querySelector('span').textContent=here?here+' vanished '+(here==1?'place':'places')+' on screen':'Nearest: '+(n?n[1].name:'');$('near').querySelector('em').textContent=here?'List ›':n?dist(n[0])+' ›':''}
+  $('near').querySelector('span').textContent=here?here+' lost '+(here==1?'place':'places')+' on screen':'Nearest: '+(n?n[1].name:'');$('near').querySelector('em').textContent=here?'List ›':n?dist(n[0])+' ›':''}
 const list=(title,rows,extra)=>{target=null;drop.remove();$('card').replaceChildren(el('h2',{textContent:title}),...rows,...(extra||[]));sheet(true)};
 $('near').onclick=()=>list('Gone from today’s map'+(cur?', '+cur.label:''),around(map.getCenter(),25000).slice(0,80).map(a=>row(a[1],dist(a[0]))),missed.length?[el('p',{className:'soft',textContent:'Could not reach: '+missed.join(', ')+'.'})]:[]);
 
@@ -1002,7 +1002,7 @@ function open(s,move){
   
   const note=f&&el('textarea',{rows:2,value:f.note||'',placeholder:'Your notes','aria-label':'Notes',onchange:e=>{f.note=e.target.value;keep()}});
   $('card').replaceChildren(...[s.img&&el('img',{src:s.img,alt:'',loading:'lazy'}),el('h2',{id:'ct'}),el('p',{className:'far',id:'cf'}),
-    !spot&&el('p',{textContent:[WORD[s.k],s.what,s.when,s.where].filter(Boolean).join(' · ')}),s.about&&el('p',{textContent:s.about}),s.k=='haz'&&el('p',{className:'warn',textContent:'Stay out and stand well back. Old mines have hidden drops, bad air and ground that caves in.'}),
+    !spot&&el('p',{textContent:[WORD[s.k],s.what,s.when,s.where].filter(Boolean).join(' · ')}),s.about&&el('p',{textContent:s.about}),(s.k=='gone'||s.k=='aban')&&!s.when&&el('p',{className:'soft',textContent:'No dates on record, so this shows in every year.'}),s.k=='haz'&&el('p',{className:'warn',textContent:'Stay out and stand well back. Old mines have hidden drops, bad air and ground that caves in.'}),
     el('div',{className:'acts'},el('button',{className:'btn go',textContent:'Guide me there',onclick:()=>guide(s)}),
       el('a',{className:'btn',href:'https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng,target:'_blank',rel:'noopener',textContent:'Google Maps'}),
       el('button',{className:'btn',textContent:f?'Remove':'Save',onclick:()=>{finds=f?finds.filter(x=>x.id!=s.id):[...finds,{id:s.id,name:s.name||'Spot from '+(cur?cur.label:'today'),what:s.what,when:s.when,lat:s.lat,lng:s.lng,src:s.src,url:s.url,note:'',at:Date.now()}];keep();f?shut():open({...s,k:'mine',name:s.name||finds.at(-1).name})}}),
